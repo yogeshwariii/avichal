@@ -1,0 +1,6 @@
+default_weekday_minutes: 60
+default_weekend_minutes: 120
+workload_percent: 80
+ai_enabled: false
+ai_model: claude-opus-5-5
+ai_daily_limit: 20

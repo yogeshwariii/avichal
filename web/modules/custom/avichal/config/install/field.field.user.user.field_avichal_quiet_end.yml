@@ -1,0 +1,19 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.user.field_avichal_quiet_end
+  module:
+    - user
+id: user.user.field_avichal_quiet_end
+field_name: field_avichal_quiet_end
+entity_type: user
+bundle: user
+label: 'Quiet hours end'
+description: ''
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

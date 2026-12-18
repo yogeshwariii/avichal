@@ -1,0 +1,23 @@
+langcode: en
+status: true
+dependencies:
+  enforced:
+    module:
+      - avichal
+  module:
+    - user
+id: user.field_avichal_start_time
+field_name: field_avichal_start_time
+entity_type: user
+type: string
+settings:
+  max_length: 5
+  case_sensitive: false
+  is_ascii: true
+module: core
+locked: true
+cardinality: 1
+translatable: false
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

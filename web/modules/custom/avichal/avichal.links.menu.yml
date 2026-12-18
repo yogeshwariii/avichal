@@ -1,0 +1,30 @@
+avichal.today:
+  title: 'Today'
+  route_name: avichal.today
+  menu_name: main
+  weight: 0
+avichal.week:
+  title: 'Plan'
+  route_name: avichal.week
+  menu_name: main
+  weight: 1
+avichal.goals:
+  title: 'Goals'
+  route_name: avichal.goals
+  menu_name: main
+  weight: 2
+avichal.learn:
+  title: 'Learn'
+  route_name: avichal.learn
+  menu_name: main
+  weight: 3
+avichal.preferences:
+  title: 'Preferences'
+  route_name: avichal.preferences
+  menu_name: main
+  weight: 10
+avichal.settings:
+  title: 'Avichal AI'
+  description: 'Default available time, workload limit and AI mentor.'
+  route_name: avichal.settings
+  parent: user.admin_index

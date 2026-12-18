@@ -1,0 +1,30 @@
+{#
+/**
+ * @file
+ * A short summary of one task, used in all lists.
+ *
+ * Available variables:
+ * - task: The task values.
+ * - show_date: Whether to show the planned day.
+ * - show_goal: Whether to show the goal.
+ */
+#}
+<div class="avichal-task avichal-task--{{ task.status|clean_class }}">
+  <p class="avichal-task__title">
+    <a href="{{ path('avichal.task', {task: task.id}) }}">{{ task.title }}</a>
+    {% if task.status != 'planned' %}
+      <span class="avichal-status">{{ task.status_label }}</span>
+    {% endif %}
+  </p>
+  <ul class="avichal-task__facts">
+    {% if show_date %}<li>{{ task.date ?: 'No day yet'|t }}</li>{% endif %}
+    {% if task.time %}<li>{{ task.time }}</li>{% endif %}
+    <li>{{ '@count min'|t({'@count': task.minutes}) }}</li>
+    <li>{{ task.type }}</li>
+    {% if task.is_important %}<li>{{ 'Important'|t }}</li>{% endif %}
+    {% if task.evidence_required and task.is_open %}<li>{{ 'Evidence needed'|t }}</li>{% endif %}
+    {% if task.has_reminder %}<li>{{ 'Reminder on'|t }}</li>{% endif %}
+    {% if show_goal %}<li>{{ task.goal_title }}</li>{% endif %}
+  </ul>
+  {{ task.actions }}
+</div>

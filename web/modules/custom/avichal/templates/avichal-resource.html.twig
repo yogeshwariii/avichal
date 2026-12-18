@@ -1,0 +1,48 @@
+{#
+/**
+ * @file
+ * One learning resource with its text.
+ *
+ * Available variables:
+ * - resource: The resource values.
+ * - content: The saved plain text, or empty.
+ * - is_shortened: Whether only the first part of the text is saved.
+ * - goal_title, milestone_title: Where the resource belongs.
+ * - retry_form: The button to try again, if the page could not be read.
+ */
+#}
+<div class="avichal">
+  <section class="avichal-card">
+    <p><span class="avichal-status">{{ resource.status_label }}</span></p>
+    {% if resource.status == 'pending' %}
+      <p class="avichal-notice">{{ 'Avichal reads this page in the background. It usually takes up to 5 minutes. Reload this page to check.'|t }}</p>
+    {% elseif resource.status == 'failed' %}
+      <p class="avichal-notice">{{ 'This page could not be read. It may need a login, block automatic readers or contain too little text. Try again, or add a new resource and paste the text.'|t }}</p>
+      {{ retry_form }}
+    {% endif %}
+    <dl class="avichal-facts">
+      <div><dt>{{ 'Goal'|t }}</dt><dd><a href="{{ path('avichal.goal', {goal: resource.goal_id}) }}">{{ goal_title }}</a></dd></div>
+      {% if milestone_title %}
+        <div><dt>{{ 'Milestone'|t }}</dt><dd>{{ milestone_title }}</dd></div>
+      {% endif %}
+      <div><dt>{{ 'Source'|t }}</dt><dd>{{ resource.type }}</dd></div>
+    </dl>
+    {% if resource.url %}
+      <p class="avichal-text"><a href="{{ resource.url }}" rel="noopener noreferrer">{{ 'Open the original page on @host'|t({'@host': resource.host}) }}</a></p>
+    {% endif %}
+    <p class="avichal-links">
+      <a href="{{ path('avichal.resource_edit', {goal: resource.goal_id, resource: resource.id}) }}">{{ 'Edit resource'|t }}</a>
+      <a href="{{ path('avichal.resource_delete', {goal: resource.goal_id, resource: resource.id}) }}">{{ 'Delete resource'|t }}</a>
+    </p>
+  </section>
+
+  {% if content %}
+    <section class="avichal-section">
+      <h2>{{ 'Saved text'|t }}</h2>
+      {% if is_shortened %}
+        <p class="avichal-meta">{{ 'This text is very long, so only the first part is saved.'|t }}</p>
+      {% endif %}
+      <div class="avichal-text">{{ content }}</div>
+    </section>
+  {% endif %}
+</div>

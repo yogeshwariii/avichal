@@ -1,0 +1,267 @@
+/**
+ * @file
+ * Styles for Avichal pages. Small screens first.
+ */
+
+.avichal {
+  --avichal-accent: #0b5f54;
+  --avichal-border: #c9d3d1;
+  --avichal-muted: #4d5a58;
+
+  max-width: 60rem;
+}
+
+.avichal-lead {
+  font-size: 1.25rem;
+  line-height: 1.5;
+}
+
+.avichal-section {
+  margin-block: 2rem;
+}
+
+.avichal .avichal-cards {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.avichal .avichal-cards > li {
+  margin: 0;
+  padding: 0;
+}
+
+.avichal .avichal-cards > li::before {
+  content: none;
+}
+
+.avichal-card {
+  box-sizing: border-box;
+  height: 100%;
+  padding: 1.25rem;
+  border: 1px solid var(--avichal-border);
+  border-radius: 0.5rem;
+  background: #fff;
+}
+
+.avichal-card p {
+  margin-block: 0.5rem;
+}
+
+.avichal .avichal-card__title {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.avichal .avichal-label {
+  margin: 1.25rem 0 0;
+  color: var(--avichal-muted);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.avichal-text {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.avichal-meta {
+  display: block;
+  color: var(--avichal-muted, #4d5a58);
+  font-size: 0.9375rem;
+}
+
+.avichal-milestone {
+  /* Keeps the text beside the drag handle instead of under it. */
+  display: flow-root;
+  overflow-wrap: anywhere;
+}
+
+.avichal-status {
+  display: inline-block;
+  padding: 0.125rem 0.75rem;
+  border: 1px solid var(--avichal-accent);
+  border-radius: 1rem;
+  color: var(--avichal-accent);
+  font-weight: 700;
+}
+
+.avichal-progress progress {
+  display: block;
+  width: 100%;
+  height: 0.625rem;
+  margin-top: 0.25rem;
+  accent-color: var(--avichal-accent);
+}
+
+.avichal-facts {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+  margin-block: 1.25rem;
+}
+
+.avichal-facts dt {
+  color: var(--avichal-muted);
+  font-size: 0.9375rem;
+  font-weight: 400;
+}
+
+.avichal-facts dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.avichal a.avichal-button {
+  display: inline-block;
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.25rem;
+  background: var(--avichal-accent);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.avichal a.avichal-button:hover {
+  background: #08463e;
+}
+
+.avichal a.avichal-button:focus-visible {
+  outline: 3px solid #1d1d1d;
+  outline-offset: 2px;
+}
+
+/* Buttons wrap on small screens, so they need space in both directions. */
+.avichal .form-actions,
+.avichal-form .form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.avichal .form-actions > *,
+.avichal-form .form-actions > * {
+  margin: 0;
+}
+
+.avichal-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+
+@media (min-width: 40rem) {
+  .avichal .avichal-cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .avichal-facts {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.avichal .avichal-tasks {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.avichal .avichal-tasks > li {
+  margin: 0;
+  padding: 0;
+}
+
+.avichal .avichal-tasks > li::before,
+.avichal .avichal-task__facts > li::before {
+  content: none;
+}
+
+.avichal-task {
+  padding: 1rem;
+  border: 1px solid var(--avichal-border);
+  border-radius: 0.5rem;
+  background: #fff;
+}
+
+.avichal-task p {
+  margin-block: 0.25rem;
+}
+
+.avichal-task__title {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.avichal .avichal-task__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--avichal-muted);
+  font-size: 0.9375rem;
+}
+
+.avichal .avichal-task__facts > li {
+  margin: 0;
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+
+.avichal-task .form-actions {
+  margin-top: 0.75rem;
+}
+
+.avichal-workload,
+.avichal-notice {
+  margin-block: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-inline-start: 0.25rem solid var(--avichal-accent);
+  background: #eef5f3;
+}
+
+.avichal-workload p {
+  margin: 0;
+}
+
+.avichal-workload--full,
+.avichal-workload--over {
+  border-color: #8a5300;
+  background: #fff6e5;
+}
+
+.avichal-day {
+  margin-block: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--avichal-border);
+}
+
+.avichal-day--today {
+  border-top: 0.25rem solid var(--avichal-accent);
+}
+
+.avichal .avichal-day__title {
+  margin: 0 0 0.75rem;
+  font-size: 1.25rem;
+  line-height: 1.4;
+}
+
+.avichal-timer__time {
+  font-size: 3rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* Theme button styles would otherwise show buttons that are hidden. */
+[data-avichal-push] [hidden] {
+  display: none;
+}

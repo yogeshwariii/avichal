@@ -1,0 +1,15 @@
+{#
+/**
+ * @file
+ * The home page for visitors.
+ *
+ * Available variables:
+ * - is_anonymous: Whether the visitor is logged out.
+ */
+#}
+<div class="avichal">
+  <p class="avichal-lead">{{ 'Turn a long-term goal into small steps, and build the habit of finishing them.'|t }}</p>
+  {% if is_anonymous %}
+    <p><a class="avichal-button" href="{{ path('user.login', {}, {query: {destination: path('avichal.home')}}) }}">{{ 'Log in'|t }}</a></p>
+  {% endif %}
+</div>

@@ -1,0 +1,28 @@
+{#
+/**
+ * @file
+ * The result of the workload check for one day.
+ *
+ * Available variables:
+ * - workload: Planned and available minutes, the level and a suggestion.
+ */
+#}
+<div class="avichal-workload avichal-workload--{{ workload.level }}">
+  <p>{{ '@planned of @available minutes planned'|t({'@planned': workload.planned, '@available': workload.available}) }}</p>
+  {% if workload.level == 'over' %}
+    <p><strong>{{ 'This is more than you have time for.'|t }}</strong>
+      {% if workload.suggestion %}
+        {{ 'Try moving “@title” to @day.'|t({'@title': workload.suggestion.title, '@day': workload.suggestion.day}) }}
+        <a href="{{ path('avichal.task_edit', {task: workload.suggestion.task_id}) }}">{{ 'Change its day'|t }}</a>
+      {% endif %}
+    </p>
+  {% elseif workload.level == 'full' %}
+    <p>
+      {% if workload.is_light %}
+        {{ 'The last two weeks were difficult. A lighter day makes it easier to finish what you start.'|t }}
+      {% else %}
+        {{ 'This is a full day. Leave a little room for surprises.'|t }}
+      {% endif %}
+    </p>
+  {% endif %}
+</div>

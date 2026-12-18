@@ -1,0 +1,16 @@
+{#
+/**
+ * @file
+ * Buttons that turn reminders on or off in this browser.
+ *
+ * JavaScript shows the buttons that fit the state of the browser.
+ */
+#}
+<div data-avichal-push>
+  <p data-avichal-push-status role="status">{{ 'Reminders need JavaScript.'|t }}</p>
+  <p class="avichal-links">
+    <button type="button" class="button" data-avichal-push-on hidden>{{ 'Enable reminders'|t }}</button>
+    <button type="button" class="button" data-avichal-push-test hidden>{{ 'Send a test'|t }}</button>
+    <button type="button" class="button" data-avichal-push-off hidden>{{ 'Turn off'|t }}</button>
+  </p>
+</div>

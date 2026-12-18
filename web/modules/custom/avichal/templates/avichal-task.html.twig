@@ -1,0 +1,84 @@
+{#
+/**
+ * @file
+ * One task with its buttons and focus timer.
+ *
+ * Available variables:
+ * - task: The task values, with buttons in task.actions.
+ * - timer: Elapsed seconds and planned minutes while a session is running.
+ * - recorded_minutes: Minutes from earlier sessions.
+ * - reports: What the user did, newest first.
+ * - resources: Learning resources of the same milestone.
+ */
+#}
+<div class="avichal">
+  <section class="avichal-card">
+    <p><span class="avichal-status">{{ task.status_label }}</span></p>
+
+    {% if timer %}
+      <div class="avichal-timer" data-avichal-timer data-elapsed="{{ timer.elapsed }}" data-planned="{{ timer.planned }}">
+        <p class="avichal-timer__time" role="timer"><span data-avichal-time>{{ timer.elapsed // 60 }}:{{ '%02d'|format(timer.elapsed % 60) }}</span></p>
+        <p class="avichal-meta">{{ 'Focus time: @count minutes'|t({'@count': timer.planned}) }}</p>
+        <p data-avichal-done aria-live="polite"></p>
+      </div>
+    {% endif %}
+
+    {{ task.actions }}
+
+    {% if task.instructions %}
+      <h2 class="avichal-label">{{ 'Notes'|t }}</h2>
+      <p class="avichal-text">{{ task.instructions }}</p>
+    {% endif %}
+    <dl class="avichal-facts">
+      <div><dt>{{ 'Day'|t }}</dt><dd>{{ task.date ?: 'No day yet'|t }}{% if task.time %}, {{ task.time }}{% endif %}</dd></div>
+      <div><dt>{{ 'Estimate'|t }}</dt><dd>{{ '@count minutes'|t({'@count': task.minutes}) }}</dd></div>
+      <div><dt>{{ 'Recorded'|t }}</dt><dd>{{ '@count minutes'|t({'@count': recorded_minutes}) }}</dd></div>
+      <div><dt>{{ 'Kind'|t }}</dt><dd>{{ task.type }}</dd></div>
+      <div><dt>{{ 'Goal'|t }}</dt><dd><a href="{{ path('avichal.goal', {goal: task.goal_id}) }}">{{ task.goal_title }}</a></dd></div>
+      {% if task.milestone_title %}
+        <div><dt>{{ 'Milestone'|t }}</dt><dd>{{ task.milestone_title }}</dd></div>
+      {% endif %}
+    </dl>
+    <p class="avichal-links">
+      <a href="{{ path('avichal.task_edit', {task: task.id}) }}">{{ 'Edit task'|t }}</a>
+      <a href="{{ path('avichal.task_delete', {task: task.id}) }}">{{ 'Delete task'|t }}</a>
+    </p>
+  </section>
+
+  <section class="avichal-section">
+    <h2>{{ 'What you did'|t }}</h2>
+    {% if reports %}
+      <ul class="avichal-tasks">
+        {% for report in reports %}
+          <li>
+            <div class="avichal-task">
+              <p class="avichal-meta">{{ report.date }}{% if report.difficulty %} · {{ report.difficulty }}{% endif %}</p>
+              <p class="avichal-text">{{ report.summary }}</p>
+              <p class="avichal-links">
+                {% if report.url %}<a href="{{ report.url }}" rel="noopener noreferrer">{{ 'Open link'|t }}</a>{% endif %}
+                {% if report.file_name %}<a href="{{ path('avichal.evidence', {task: report.task_id, report: report.id}) }}">{{ 'Download @name'|t({'@name': report.file_name}) }}</a>{% endif %}
+                <a href="{{ path('avichal.report_delete', {task: report.task_id, report: report.id}) }}">{{ 'Delete report'|t }}</a>
+              </p>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    {% elseif task.evidence_required and task.is_open %}
+      <p>{{ 'This task needs evidence before it is done.'|t }}</p>
+    {% else %}
+      <p>{{ 'Nothing written yet. This is optional.'|t }}</p>
+    {% endif %}
+    <p><a href="{{ path('avichal.report_add', {task: task.id}) }}">{{ 'Add evidence'|t }}</a></p>
+  </section>
+
+  {% if resources %}
+    <section class="avichal-section">
+      <h2>{{ 'Learning resources'|t }}</h2>
+      <ul class="avichal-tasks">
+        {% for resource in resources %}
+          <li>{{ include('@avichal/avichal-resource-item.html.twig', {resource: resource}, with_context = false) }}</li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+</div>

@@ -1,0 +1,17 @@
+{#
+/**
+ * @file
+ * Milestone progress of one goal, as text and as a bar.
+ *
+ * Available variables:
+ * - goal: The goal values.
+ */
+#}
+{% if goal.milestones_total %}
+  <p class="avichal-progress">
+    <span>{{ '@done of @total milestones completed'|t({'@done': goal.milestones_done, '@total': goal.milestones_total}) }}</span>
+    <progress value="{{ goal.milestones_done }}" max="{{ goal.milestones_total }}" aria-hidden="true"></progress>
+  </p>
+{% else %}
+  <p class="avichal-progress">{{ 'No milestones yet'|t }}</p>
+{% endif %}

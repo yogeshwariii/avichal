@@ -1,0 +1,29 @@
+{#
+/**
+ * @file
+ * All learning resources of the user.
+ *
+ * Available variables:
+ * - goals: Goals with id, title and resources.
+ */
+#}
+<div class="avichal">
+  <p class="avichal-lead">{{ 'Keep the pages and notes you learn from next to your goals.'|t }}</p>
+  {% for goal in goals %}
+    <section class="avichal-section">
+      <h2><a href="{{ path('avichal.goal', {goal: goal.id}) }}">{{ goal.title }}</a></h2>
+      {% if goal.resources %}
+        <ul class="avichal-tasks">
+          {% for resource in goal.resources %}
+            <li>{{ include('@avichal/avichal-resource-item.html.twig', {resource: resource}, with_context = false) }}</li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p>{{ 'No resources yet.'|t }}</p>
+      {% endif %}
+      <p><a class="avichal-button" href="{{ path('avichal.resource_add', {goal: goal.id}) }}">{{ 'Add a resource'|t }}<span class="visually-hidden">: {{ goal.title }}</span></a></p>
+    </section>
+  {% else %}
+    <p>{{ 'A resource belongs to a goal.'|t }} <a href="{{ path('avichal.goal_add') }}">{{ 'Add a goal first.'|t }}</a></p>
+  {% endfor %}
+</div>

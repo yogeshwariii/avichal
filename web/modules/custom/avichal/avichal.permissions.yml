@@ -1,0 +1,6 @@
+use avichal:
+  title: 'Use Avichal'
+  description: 'Manage own goals, plans and tasks.'
+administer avichal:
+  title: 'Administer Avichal'
+  description: "Change Avichal settings. Does not give access to other users' goals."

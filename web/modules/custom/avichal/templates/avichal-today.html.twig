@@ -1,0 +1,80 @@
+{#
+/**
+ * @file
+ * The Today page.
+ *
+ * Available variables:
+ * - date: Today, for display.
+ * - today: Today as YYYY-MM-DD.
+ * - open: Tasks still to do, with buttons.
+ * - closed: Tasks completed or skipped today.
+ * - missed: Tasks missed in the last week, with buttons.
+ * - running: The running focus session, if any.
+ * - workload: The result of the workload check.
+ * - has_goals: Whether the user has any goal.
+ * - offer_recovery: Whether to suggest a smaller plan for missed tasks.
+ * - offer_reminders: Whether to suggest turning on reminders.
+ */
+#}
+<div class="avichal">
+  <p class="avichal-lead">{{ date }}</p>
+
+  {% if not has_goals %}
+    <p>{{ 'Start with one goal that matters to you. Then plan the first small task.'|t }}</p>
+    <p><a class="avichal-button" href="{{ path('avichal.goal_add') }}">{{ 'Add a goal'|t }}</a></p>
+  {% else %}
+    {% if running %}
+      <p class="avichal-notice">{{ 'You are working on'|t }} <a href="{{ path('avichal.task', {task: running.task_id}) }}">{{ running.task_title }}</a></p>
+    {% endif %}
+
+    {% if open or closed %}
+      {{ include('@avichal/avichal-workload.html.twig', {workload: workload}, with_context = false) }}
+    {% endif %}
+
+    <section class="avichal-section">
+      <h2>{{ 'To do'|t }}</h2>
+      {% if open %}
+        <ul class="avichal-tasks">
+          {% for task in open %}
+            <li>{{ include('@avichal/avichal-task-item.html.twig', {task: task, show_date: false, show_goal: true}, with_context = false) }}</li>
+          {% endfor %}
+        </ul>
+      {% elseif closed %}
+        <p>{{ 'Nothing left for today. Enjoy your rest.'|t }}</p>
+      {% else %}
+        <p>{{ 'Nothing is planned for today.'|t }}</p>
+      {% endif %}
+      <p><a class="avichal-button" href="{{ path('avichal.task_add', {}, {query: {date: today}}) }}">{{ 'Add a task'|t }}</a></p>
+    </section>
+
+    {% if closed %}
+      <section class="avichal-section">
+        <h2>{{ 'Finished today'|t }}</h2>
+        <ul class="avichal-tasks">
+          {% for task in closed %}
+            <li>{{ include('@avichal/avichal-task-item.html.twig', {task: task, show_date: false, show_goal: true}, with_context = false) }}</li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+
+    {% if missed %}
+      <section class="avichal-section">
+        <h2>{{ 'From the last few days'|t }}</h2>
+        <p>{{ 'These did not happen as planned. Choose what still matters and let the rest go.'|t }}</p>
+        {% if offer_recovery %}
+          <p><a class="avichal-button" href="{{ path('avichal.recovery') }}">{{ 'See a smaller plan'|t }}</a></p>
+        {% endif %}
+        <ul class="avichal-tasks">
+          {% for task in missed %}
+            <li>{{ include('@avichal/avichal-task-item.html.twig', {task: task, show_date: true, show_goal: true}, with_context = false) }}</li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+
+    {% if offer_reminders %}
+      <p>{{ 'Reminders are off.'|t }} <a href="{{ path('avichal.preferences') }}">{{ 'Turn them on in Preferences'|t }}</a></p>
+    {% endif %}
+  {% endif %}
+</div>

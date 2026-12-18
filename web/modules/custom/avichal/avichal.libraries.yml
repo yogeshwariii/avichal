@@ -1,0 +1,26 @@
+base:
+  css:
+    component:
+      css/avichal.css: {}
+
+timer:
+  js:
+    js/avichal-timer.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+
+push:
+  js:
+    js/avichal-push.js: {}
+  dependencies:
+    - core/drupal
+    - core/drupalSettings
+    - core/once
+
+ai:
+  js:
+    js/avichal-ai.js: {}
+  dependencies:
+    - core/drupal
+    - core/once

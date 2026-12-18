@@ -1,0 +1,10 @@
+name: Avichal AI
+type: module
+description: 'Personal discipline coach: goals, milestones and daily planning.'
+package: Avichal
+core_version_requirement: ^11.5
+configure: avichal.settings
+dependencies:
+  - drupal:field
+  - drupal:file
+  - drupal:user

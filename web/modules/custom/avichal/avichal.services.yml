@@ -1,0 +1,28 @@
+services:
+  _defaults:
+    autowire: true
+
+  Drupal\avichal\Service\UserPreferencesService: ~
+  Drupal\avichal\Service\EvidenceFiles: ~
+  Drupal\avichal\Service\GoalService: ~
+  Drupal\avichal\Service\TaskService: ~
+  Drupal\avichal\Service\AccountabilityService: ~
+  Drupal\avichal\Service\PlanningService: ~
+  Drupal\avichal\Service\RecoveryService: ~
+  Drupal\avichal\Service\NotificationService: ~
+  Drupal\avichal\Service\PageFetcher: ~
+  Drupal\avichal\Service\LearningService: ~
+  Drupal\avichal\Service\AIService: ~
+  Drupal\avichal\Service\GoalPlanService: ~
+
+  Drupal\avichal\Ai\GoalPlanJob:
+    tags:
+      - { name: avichal.ai_job }
+
+  Drupal\avichal\Access\GoalOwnerAccessCheck:
+    tags:
+      - { name: access_check, applies_to: _avichal_goal_owner }
+
+  Drupal\avichal\Access\TaskOwnerAccessCheck:
+    tags:
+      - { name: access_check, applies_to: _avichal_task_owner }

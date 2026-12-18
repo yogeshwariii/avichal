@@ -1,0 +1,25 @@
+{#
+/**
+ * @file
+ * The user's goals, grouped by status.
+ *
+ * Available variables:
+ * - groups: Groups with a label and goals.
+ */
+#}
+<div class="avichal">
+  {% if groups is empty %}
+    <p>{{ 'You have no goals yet. Start with one that matters to you.'|t }}</p>
+  {% endif %}
+  <p><a class="avichal-button" href="{{ path('avichal.goal_add') }}">{{ 'Add a goal'|t }}</a></p>
+  {% for group in groups %}
+    <section class="avichal-section">
+      <h2>{{ group.label }}</h2>
+      <ul class="avichal-cards">
+        {% for goal in group.goals %}
+          <li>{{ include('@avichal/avichal-goal-card.html.twig', {goal: goal}, with_context = false) }}</li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endfor %}
+</div>

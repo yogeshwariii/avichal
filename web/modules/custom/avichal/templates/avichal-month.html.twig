@@ -1,0 +1,44 @@
+{#
+/**
+ * @file
+ * The month plan: one line for each day that has something planned.
+ *
+ * Available variables:
+ * - label: The month for display.
+ * - days: All days with totals and milestones.
+ * - previous, next: The months before and after as YYYY-MM.
+ * - week: A date for the link back to the week plan.
+ */
+#}
+{% set busy_days = days|filter(day => day.count or day.milestones) %}
+<div class="avichal">
+  <p class="avichal-lead">{{ label }}</p>
+  <nav class="avichal-links" aria-label="{{ 'Plan'|t }}">
+    <a href="{{ path('avichal.month', {month: previous}) }}" rel="prev">{{ 'Previous month'|t }}</a>
+    <a href="{{ path('avichal.month', {month: next}) }}" rel="next">{{ 'Next month'|t }}</a>
+    <a href="{{ path('avichal.week', {date: week}) }}">{{ 'Week'|t }}</a>
+  </nav>
+
+  {% if busy_days %}
+    <ul class="avichal-tasks">
+      {% for day in busy_days %}
+        <li>
+          <div class="avichal-task">
+            <p class="avichal-task__title">
+              <a href="{{ path('avichal.week', {date: day.date}) }}">{{ day.label }}</a>
+              {% if day.is_today %}<span class="avichal-status">{{ 'Today'|t }}</span>{% endif %}
+            </p>
+            {% if day.count %}
+              <p class="avichal-meta">{{ '@done of @count tasks done, @minutes minutes'|t({'@done': day.done, '@count': day.count, '@minutes': day.minutes}) }}</p>
+            {% endif %}
+            {% for milestone in day.milestones %}
+              <p>{{ 'Milestone due:'|t }} <a href="{{ path('avichal.goal', {goal: milestone.goal_id}) }}">{{ milestone.title }}</a></p>
+            {% endfor %}
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>{{ 'Nothing is planned for this month yet.'|t }}</p>
+  {% endif %}
+</div>

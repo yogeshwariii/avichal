@@ -1,0 +1,18 @@
+{#
+/**
+ * @file
+ * One learning resource in a list.
+ *
+ * Available variables:
+ * - resource: The resource values.
+ */
+#}
+<article class="avichal-task">
+  <p class="avichal-task__title"><a href="{{ path('avichal.resource', {goal: resource.goal_id, resource: resource.id}) }}">{{ resource.title }}</a></p>
+  <ul class="avichal-task__facts">
+    <li>{{ resource.host ?: resource.type }}</li>
+    {% if resource.status != 'ready' %}
+      <li>{{ resource.status_label }}</li>
+    {% endif %}
+  </ul>
+</article>

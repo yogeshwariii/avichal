@@ -1,0 +1,22 @@
+langcode: en
+status: true
+dependencies:
+  enforced:
+    module:
+      - avichal
+  module:
+    - user
+id: user.field_avichal_weekday_minutes
+field_name: field_avichal_weekday_minutes
+entity_type: user
+type: integer
+settings:
+  unsigned: true
+  size: normal
+module: core
+locked: true
+cardinality: 1
+translatable: false
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

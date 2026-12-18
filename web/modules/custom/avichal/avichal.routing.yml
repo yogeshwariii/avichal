@@ -1,0 +1,316 @@
+avichal.home:
+  path: '/home'
+  defaults:
+    _controller: '\Drupal\avichal\Controller\GoalController::home'
+    _title: 'Welcome'
+  requirements:
+    # The home page is public. Personal goals are shown only to members.
+    _access: 'TRUE'
+
+avichal.goals:
+  path: '/goals'
+  defaults:
+    _controller: '\Drupal\avichal\Controller\GoalController::list'
+    _title: 'My goals'
+  requirements:
+    _permission: 'use avichal'
+
+avichal.goal_add:
+  path: '/goals/add'
+  defaults:
+    _form: '\Drupal\avichal\Form\GoalForm'
+    _title: 'Add a goal'
+  requirements:
+    _permission: 'use avichal'
+
+avichal.goal:
+  path: '/goals/{goal}'
+  defaults:
+    _controller: '\Drupal\avichal\Controller\GoalController::view'
+    _title_callback: '\Drupal\avichal\Controller\GoalController::title'
+  requirements:
+    _permission: 'use avichal'
+    _avichal_goal_owner: 'TRUE'
+    goal: '\d{1,10}'
+
+avichal.goal_edit:
+  path: '/goals/{goal}/edit'
+  defaults:
+    _form: '\Drupal\avichal\Form\GoalForm'
+    _title: 'Edit goal'
+  requirements:
+    _permission: 'use avichal'
+    _avichal_goal_owner: 'TRUE'
+    goal: '\d{1,10}'
+
+avichal.goal_delete:
+  path: '/goals/{goal}/delete'
+  defaults:
+    _form: '\Drupal\avichal\Form\GoalDeleteForm'
+    _title: 'Delete goal'
+  requirements:
+    _permission: 'use avichal'
+    _avichal_goal_owner: 'TRUE'
+    goal: '\d{1,10}'
+
+avichal.milestone_add:
+  path: '/goals/{goal}/milestones/add'
+  defaults:
+    _form: '\Drupal\avichal\Form\MilestoneForm'
+    _title: 'Add a milestone'
+  requirements:
+    _permission: 'use avichal'
+    _avichal_goal_owner: 'TRUE'
+    goal: '\d{1,10}'
+
+avichal.milestone_edit:
+  path: '/goals/{goal}/milestones/{milestone}/edit'
+  defaults:
+    _form: '\Drupal\avichal\Form\MilestoneForm'
+    _title: 'Edit milestone'
+  requirements:
+    _permission: 'use avichal'
+    _avichal_goal_owner: 'TRUE'
+    goal: '\d{1,10}'
+    milestone: '\d{1,10}'
+
+avichal.milestone_delete:
+  path: '/goals/{goal}/milestones/{milestone}/delete'
+  defaults:
+    _form: '\Drupal\avichal\Form\MilestoneDeleteForm'
+    _title: 'Delete milestone'
+  requirements:
+    _permission: 'use avichal'
+    _avichal_goal_owner: 'TRUE'
+    goal: '\d{1,10}'
+    milestone: '\d{1,10}'
+
+avichal.preferences:
+  path: '/preferences'
+  defaults:
+    _form: '\Drupal\avichal\Form\PreferencesForm'
+    _title: 'My preferences'
+  requirements:
+    _permission: 'use avichal'
+    _user_is_logged_in: 'TRUE'
+
+avichal.settings:
+  path: '/admin/config/people/avichal'
+  defaults:
+    _form: '\Drupal\avichal\Form\SettingsForm'
+    _title: 'Avichal AI settings'
+  requirements:
+    _permission: 'administer avichal'
+
+avichal.today:
+  path: '/today'
+  defaults:
+    _controller: '\Drupal\avichal\Controller\PlanController::today'
+    _title: 'Today'
+  requirements:
+    _permission: 'use avichal'
+    _user_is_logged_in: 'TRUE'
+
+avichal.week:
+  path: '/plan/{date}'
+  defaults:
+    _controller: '\Drupal\avichal\Controller\PlanController::week'
+    _title: 'Week plan'
+    date: null
+  requirements:
+    _permission: 'use avichal'
+    _user_is_logged_in: 'TRUE'
+    date: '\d{4}-\d{2}-\d{2}'
+
+avichal.month:
+  path: '/plan/month/{month}'
+  defaults:
+    _controller: '\Drupal\avichal\Controller\PlanController::month'
+    _title: 'Month plan'
+    month: null
+  requirements:
+    _permission: 'use avichal'
+    _user_is_logged_in: 'TRUE'
+    month: '\d{4}-\d{2}'
+
+avichal.task_add:
+  path: '/tasks/add'
+  defaults:
+    _form: '\Drupal\avichal\Form\TaskForm'
+    _title: 'Add a task'
+  requirements:
+    _permission: 'use avichal'
+    _user_is_logged_in: 'TRUE'
+
+avichal.task:
+  path: '/tasks/{task}'
+  defaults:
+    _controller: '\Drupal\avichal\Controller\PlanController::task'
+    _title_callback: '\Drupal\avichal\Controller\PlanController::taskTitle'
+  requirements:
+    _permission: 'use avichal'
+    _avichal_task_owner: 'TRUE'
+    task: '\d{1,10}'
+
+avichal.task_edit:
+  path: '/tasks/{task}/edit'
+  defaults:
+    _form: '\Drupal\avichal\Form\TaskForm'
+    _title: 'Edit task'
+  requirements:
+    _permission: 'use avichal'
+    _avichal_task_owner: 'TRUE'
+    task: '\d{1,10}'
+
+avichal.task_delete:
+  path: '/tasks/{task}/delete'
+  defaults:
+    _form: '\Drupal\avichal\Form\TaskDeleteForm'
+    _title: 'Delete task'
+  requirements:
+    _permission: 'use avichal'
+    _avichal_task_owner: 'TRUE'
+    task: '\d{1,10}'
+
+avichal.push_subscribe:
+  path: '/avichal/push/subscribe'
+  methods: [POST]
+  defaults:
+    _controller: '\Drupal\avichal\Controller\PushController::subscribe'
+  requirements:
+    _permission: 'use avichal'
+    _user_is_logged_in: 'TRUE'
+    _csrf_request_header_token: 'TRUE'
+
+avichal.push_unsubscribe:
+  path: '/avichal/push/unsubscribe'
+  methods: [POST]
+  defaults:
+    _controller: '\Drupal\avichal\Controller\PushController::unsubscribe'
+  requirements:
+    _permission: 'use avichal'
+    _user_is_logged_in: 'TRUE'
+    _csrf_request_header_token: 'TRUE'
+
+avichal.push_test:
+  path: '/avichal/push/test'
+  methods: [POST]
+  defaults:
+    _controller: '\Drupal\avichal\Controller\PushController::test'
+  requirements:
+    _permission: 'use avichal'
+    _user_is_logged_in: 'TRUE'
+    _csrf_request_header_token: 'TRUE'
+
+avichal.learn:
+  path: '/learn'
+  defaults:
+    _controller: '\Drupal\avichal\Controller\LearnController::list'
+    _title: 'Learn'
+  requirements:
+    _permission: 'use avichal'
+    _user_is_logged_in: 'TRUE'
+
+avichal.resource_add:
+  path: '/goals/{goal}/resources/add'
+  defaults:
+    _form: '\Drupal\avichal\Form\ResourceForm'
+    _title: 'Add a learning resource'
+  requirements:
+    _permission: 'use avichal'
+    _avichal_goal_owner: 'TRUE'
+    goal: '\d{1,10}'
+
+avichal.resource:
+  path: '/goals/{goal}/resources/{resource}'
+  defaults:
+    _controller: '\Drupal\avichal\Controller\LearnController::view'
+    _title_callback: '\Drupal\avichal\Controller\LearnController::title'
+  requirements:
+    _permission: 'use avichal'
+    _avichal_goal_owner: 'TRUE'
+    goal: '\d{1,10}'
+    resource: '\d{1,10}'
+
+avichal.resource_edit:
+  path: '/goals/{goal}/resources/{resource}/edit'
+  defaults:
+    _form: '\Drupal\avichal\Form\ResourceForm'
+    _title: 'Edit learning resource'
+  requirements:
+    _permission: 'use avichal'
+    _avichal_goal_owner: 'TRUE'
+    goal: '\d{1,10}'
+    resource: '\d{1,10}'
+
+avichal.resource_delete:
+  path: '/goals/{goal}/resources/{resource}/delete'
+  defaults:
+    _form: '\Drupal\avichal\Form\ResourceDeleteForm'
+    _title: 'Delete learning resource'
+  requirements:
+    _permission: 'use avichal'
+    _avichal_goal_owner: 'TRUE'
+    goal: '\d{1,10}'
+    resource: '\d{1,10}'
+
+avichal.goal_plan:
+  path: '/goals/{goal}/plan'
+  defaults:
+    _form: '\Drupal\avichal\Form\GoalPlanForm'
+    _title: 'Plan with the AI mentor'
+  requirements:
+    _permission: 'use avichal'
+    _avichal_goal_owner: 'TRUE'
+    goal: '\d{1,10}'
+
+avichal.ai_status:
+  path: '/avichal/ai/{request_id}/status'
+  methods: [GET]
+  defaults:
+    _controller: '\Drupal\avichal\Controller\AiController::status'
+  requirements:
+    _permission: 'use avichal'
+    _user_is_logged_in: 'TRUE'
+    request_id: '\d{1,10}'
+
+avichal.report_add:
+  path: '/tasks/{task}/report'
+  defaults:
+    _form: '\Drupal\avichal\Form\ReportForm'
+    _title: 'What did you do?'
+  requirements:
+    _permission: 'use avichal'
+    _avichal_task_owner: 'TRUE'
+    task: '\d{1,10}'
+
+avichal.report_delete:
+  path: '/tasks/{task}/reports/{report}/delete'
+  defaults:
+    _form: '\Drupal\avichal\Form\ReportDeleteForm'
+    _title: 'Delete report'
+  requirements:
+    _permission: 'use avichal'
+    _avichal_task_owner: 'TRUE'
+    task: '\d{1,10}'
+    report: '\d{1,10}'
+
+avichal.evidence:
+  path: '/tasks/{task}/reports/{report}/file'
+  methods: [GET]
+  defaults:
+    _controller: '\Drupal\avichal\Controller\EvidenceController::download'
+  requirements:
+    _permission: 'use avichal'
+    _avichal_task_owner: 'TRUE'
+    task: '\d{1,10}'
+    report: '\d{1,10}'
+
+avichal.recovery:
+  path: '/recover'
+  defaults:
+    _form: '\Drupal\avichal\Form\RecoveryForm'
+    _title: 'Start again with a smaller plan'
+  requirements:
+    _permission: 'use avichal'
+    _user_is_logged_in: 'TRUE'

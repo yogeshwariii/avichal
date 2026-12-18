@@ -1,0 +1,52 @@
+{#
+/**
+ * @file
+ * The week plan.
+ *
+ * Available variables:
+ * - days: Seven days with tasks and workload.
+ * - unscheduled: Tasks without a day.
+ * - previous, next: A date in the week before and after.
+ * - month: The month as YYYY-MM.
+ */
+#}
+<div class="avichal">
+  <nav class="avichal-links" aria-label="{{ 'Plan'|t }}">
+    <a href="{{ path('avichal.week', {date: previous}) }}" rel="prev">{{ 'Previous week'|t }}</a>
+    <a href="{{ path('avichal.week') }}">{{ 'This week'|t }}</a>
+    <a href="{{ path('avichal.week', {date: next}) }}" rel="next">{{ 'Next week'|t }}</a>
+    <a href="{{ path('avichal.month', {month: month}) }}">{{ 'Month'|t }}</a>
+  </nav>
+
+  {% for day in days %}
+    <section class="avichal-day{{ day.is_today ? ' avichal-day--today' }}">
+      <h2 class="avichal-day__title">{{ day.label }}{% if day.is_today %} <span class="avichal-status">{{ 'Today'|t }}</span>{% endif %}</h2>
+      {% if day.tasks %}
+        {% if not day.is_past %}
+          {{ include('@avichal/avichal-workload.html.twig', {workload: day.workload}, with_context = false) }}
+        {% endif %}
+        <ul class="avichal-tasks">
+          {% for task in day.tasks %}
+            <li>{{ include('@avichal/avichal-task-item.html.twig', {task: task, show_date: false, show_goal: true}, with_context = false) }}</li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="avichal-meta">{{ 'Nothing planned'|t }}</p>
+      {% endif %}
+      {% if not day.is_past %}
+        <p><a href="{{ path('avichal.task_add', {}, {query: {date: day.date}}) }}">{{ 'Add a task'|t }}<span class="visually-hidden"> {{ day.label }}</span></a></p>
+      {% endif %}
+    </section>
+  {% endfor %}
+
+  {% if unscheduled %}
+    <section class="avichal-section">
+      <h2>{{ 'Without a day'|t }}</h2>
+      <ul class="avichal-tasks">
+        {% for task in unscheduled %}
+          <li>{{ include('@avichal/avichal-task-item.html.twig', {task: task, show_date: false, show_goal: true}, with_context = false) }}</li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+</div>

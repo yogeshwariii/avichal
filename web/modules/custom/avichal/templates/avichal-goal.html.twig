@@ -1,0 +1,80 @@
+{#
+/**
+ * @file
+ * One goal with its milestones.
+ *
+ * Available variables:
+ * - goal: The goal values.
+ * - tasks: The tasks of the goal.
+ * - resources: The learning resources of the goal.
+ * - can_plan: Whether the AI mentor can suggest a plan.
+ * - status_form: Buttons that change the status.
+ * - milestones_form: The milestone table, or empty if there are none.
+ */
+#}
+<div class="avichal">
+  <section class="avichal-card">
+    <p><span class="avichal-status">{{ goal.status_label }}</span></p>
+    {{ include('@avichal/avichal-goal-progress.html.twig', {goal: goal}, with_context = false) }}
+    {% if goal.description %}
+      <h2 class="avichal-label">{{ 'What success looks like'|t }}</h2>
+      <p class="avichal-text">{{ goal.description }}</p>
+    {% endif %}
+    {% if goal.motivation %}
+      <h2 class="avichal-label">{{ 'Why it matters to you'|t }}</h2>
+      <p class="avichal-text">{{ goal.motivation }}</p>
+    {% endif %}
+    <dl class="avichal-facts">
+      <div><dt>{{ 'Starting level'|t }}</dt><dd>{{ goal.level }}</dd></div>
+      <div><dt>{{ 'Time per week'|t }}</dt><dd>{{ '@count minutes'|t({'@count': goal.weekly_minutes}) }}</dd></div>
+      <div><dt>{{ 'Start'|t }}</dt><dd>{{ goal.start_date }}</dd></div>
+      <div><dt>{{ 'Target'|t }}</dt><dd>{{ goal.target_date ?: 'Not set'|t }}</dd></div>
+    </dl>
+    {{ status_form }}
+    <p class="avichal-links">
+      <a href="{{ path('avichal.goal_edit', {goal: goal.id}) }}">{{ 'Edit goal'|t }}</a>
+      <a href="{{ path('avichal.goal_delete', {goal: goal.id}) }}">{{ 'Delete goal'|t }}</a>
+    </p>
+  </section>
+
+  <section class="avichal-section">
+    <h2>{{ 'Milestones'|t }}</h2>
+    {% if milestones_form %}
+      {{ milestones_form }}
+    {% else %}
+      <p>{{ 'Break this goal into three to six steps you can finish one at a time.'|t }}</p>
+    {% endif %}
+    <p><a class="avichal-button" href="{{ path('avichal.milestone_add', {goal: goal.id}) }}">{{ 'Add a milestone'|t }}</a></p>
+    {% if can_plan %}
+      <p><a href="{{ path('avichal.goal_plan', {goal: goal.id}) }}">{{ 'Get a suggestion from the AI mentor'|t }}</a></p>
+    {% endif %}
+  </section>
+
+  <section class="avichal-section">
+    <h2>{{ 'Tasks'|t }}</h2>
+    {% if tasks %}
+      <ul class="avichal-tasks">
+        {% for task in tasks %}
+          <li>{{ include('@avichal/avichal-task-item.html.twig', {task: task, show_date: true, show_goal: false}, with_context = false) }}</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>{{ 'No tasks yet. Start with the first small step.'|t }}</p>
+    {% endif %}
+    <p><a class="avichal-button" href="{{ path('avichal.task_add', {}, {query: {goal: goal.id}}) }}">{{ 'Add a task'|t }}</a></p>
+  </section>
+
+  <section class="avichal-section">
+    <h2>{{ 'Learning resources'|t }}</h2>
+    {% if resources %}
+      <ul class="avichal-tasks">
+        {% for resource in resources %}
+          <li>{{ include('@avichal/avichal-resource-item.html.twig', {resource: resource}, with_context = false) }}</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>{{ 'Add the pages or notes you want to learn from.'|t }}</p>
+    {% endif %}
+    <p><a class="avichal-button" href="{{ path('avichal.resource_add', {goal: goal.id}) }}">{{ 'Add a resource'|t }}</a></p>
+  </section>
+</div>

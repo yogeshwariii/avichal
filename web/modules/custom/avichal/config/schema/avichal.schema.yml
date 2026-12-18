@@ -1,0 +1,44 @@
+avichal.settings:
+  type: config_object
+  label: 'Avichal AI settings'
+  constraints:
+    FullyValidatable: ~
+  mapping:
+    default_weekday_minutes:
+      type: integer
+      label: 'Default available minutes on weekdays'
+      constraints:
+        Range:
+          min: 0
+          max: 960
+    default_weekend_minutes:
+      type: integer
+      label: 'Default available minutes on weekend days'
+      constraints:
+        Range:
+          min: 0
+          max: 960
+    workload_percent:
+      type: integer
+      label: 'Comfortable workload as a percentage of available time'
+      constraints:
+        Range:
+          min: 10
+          max: 100
+    ai_enabled:
+      type: boolean
+      label: 'Whether the AI mentor is turned on'
+    ai_model:
+      type: string
+      label: 'Claude model'
+      constraints:
+        Regex:
+          pattern: '/^claude-[a-z0-9-]{1,50}$/'
+          message: '%value is not a Claude model name.'
+    ai_daily_limit:
+      type: integer
+      label: 'AI requests per user per day'
+      constraints:
+        Range:
+          min: 1
+          max: 200

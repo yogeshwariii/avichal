@@ -1,0 +1,961 @@
+<?php
+
+/**
+ * @file
+ * Install functions and database schema for Avichal AI.
+ */
+
+declare(strict_types=1);
+
+use Drupal\user\Entity\Role;
+use Drupal\user\RoleInterface;
+
+/**
+ * Implements hook_schema().
+ */
+function avichal_schema(): array {
+  $timestamp = ['type' => 'int', 'size' => 'big', 'not null' => TRUE];
+  $date = ['type' => 'varchar_ascii', 'length' => 10];
+
+  $schema['avichal_goals'] = [
+    'description' => 'Long-term goals. Each goal belongs to one user.',
+    'fields' => [
+      'id' => ['type' => 'serial', 'unsigned' => TRUE, 'not null' => TRUE],
+      'uid' => [
+        'description' => 'The owner: {users}.uid.',
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+      ],
+      'title' => ['type' => 'varchar', 'length' => 255, 'not null' => TRUE],
+      'description' => ['type' => 'text'],
+      'motivation' => [
+        'description' => 'Why the goal matters to the user.',
+        'type' => 'text',
+      ],
+      'current_level' => [
+        'description' => 'See \Drupal\avichal\Enum\SkillLevel.',
+        'type' => 'varchar_ascii',
+        'length' => 16,
+        'not null' => TRUE,
+      ],
+      'weekly_minutes' => [
+        'description' => 'Minutes per week the user will give this goal.',
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+      ],
+      'start_date' => ['description' => 'YYYY-MM-DD.', 'not null' => TRUE] + $date,
+      'target_date' => ['description' => 'YYYY-MM-DD.'] + $date,
+      'status' => [
+        'description' => 'See \Drupal\avichal\Enum\GoalStatus.',
+        'type' => 'varchar_ascii',
+        'length' => 16,
+        'not null' => TRUE,
+      ],
+      'completed' => ['type' => 'int', 'size' => 'big'],
+      'created' => $timestamp,
+      'changed' => $timestamp,
+    ],
+    'primary key' => ['id'],
+    'indexes' => ['uid_status' => ['uid', 'status']],
+    'foreign keys' => [
+      'owner' => ['table' => 'users', 'columns' => ['uid' => 'uid']],
+    ],
+  ];
+
+  $schema['avichal_milestones'] = [
+    'description' => 'Ordered stages of a goal. The owner is the owner of the goal.',
+    'fields' => [
+      'id' => ['type' => 'serial', 'unsigned' => TRUE, 'not null' => TRUE],
+      'goal_id' => [
+        'description' => 'The goal: {avichal_goals}.id.',
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+      ],
+      'title' => ['type' => 'varchar', 'length' => 255, 'not null' => TRUE],
+      'description' => ['type' => 'text'],
+      'success_criteria' => [
+        'description' => 'How the user will know the milestone is complete.',
+        'type' => 'text',
+      ],
+      'start_date' => ['description' => 'YYYY-MM-DD.'] + $date,
+      'target_date' => ['description' => 'YYYY-MM-DD.'] + $date,
+      'weight' => [
+        'description' => 'Display order; lower comes first.',
+        'type' => 'int',
+        'not null' => TRUE,
+        'default' => 0,
+      ],
+      'status' => [
+        'description' => 'See \Drupal\avichal\Enum\MilestoneStatus.',
+        'type' => 'varchar_ascii',
+        'length' => 16,
+        'not null' => TRUE,
+      ],
+      'completed' => ['type' => 'int', 'size' => 'big'],
+      'created' => $timestamp,
+      'changed' => $timestamp,
+    ],
+    'primary key' => ['id'],
+    'indexes' => ['goal_weight' => ['goal_id', 'weight']],
+    'foreign keys' => [
+      'goal' => ['table' => 'avichal_goals', 'columns' => ['goal_id' => 'id']],
+    ],
+  ];
+
+  $schema['avichal_tasks'] = [
+    'description' => 'Tasks. The owner is the owner of the goal.',
+    'fields' => [
+      'id' => ['type' => 'serial', 'unsigned' => TRUE, 'not null' => TRUE],
+      'goal_id' => [
+        'description' => 'The goal: {avichal_goals}.id.',
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+      ],
+      'milestone_id' => [
+        'description' => 'Optional milestone of the same goal: {avichal_milestones}.id.',
+        'type' => 'int',
+        'unsigned' => TRUE,
+      ],
+      'title' => ['type' => 'varchar', 'length' => 255, 'not null' => TRUE],
+      'instructions' => ['type' => 'text'],
+      'task_type' => [
+        'description' => 'See \Drupal\avichal\Enum\TaskType.',
+        'type' => 'varchar_ascii',
+        'length' => 16,
+        'not null' => TRUE,
+      ],
+      'scheduled_date' => [
+        'description' => 'YYYY-MM-DD in the timezone of the user. NULL means not planned yet.',
+        'type' => 'varchar_ascii',
+        'length' => 10,
+      ],
+      'scheduled_time' => [
+        'description' => 'HH:MM in the timezone of the user.',
+        'type' => 'varchar_ascii',
+        'length' => 5,
+      ],
+      'estimated_minutes' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
+      'priority' => [
+        'description' => '1 high, 2 normal, 3 low.',
+        'type' => 'int',
+        'size' => 'tiny',
+        'not null' => TRUE,
+        'default' => 2,
+      ],
+      'status' => [
+        'description' => 'See \Drupal\avichal\Enum\TaskStatus.',
+        'type' => 'varchar_ascii',
+        'length' => 16,
+        'not null' => TRUE,
+      ],
+      'reminder_at' => [
+        'description' => 'UTC timestamp when the reminder is due.',
+        'type' => 'int',
+        'size' => 'big',
+      ],
+      'reminder_sent' => [
+        'description' => 'UTC timestamp when the reminder was handled, so it is never repeated.',
+        'type' => 'int',
+        'size' => 'big',
+      ],
+      'evidence_required' => [
+        'description' => '1 if the task needs a report before it is done.',
+        'type' => 'int',
+        'size' => 'tiny',
+        'not null' => TRUE,
+        'default' => 0,
+      ],
+      'postponed_count' => [
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'default' => 0,
+      ],
+      'completed' => ['type' => 'int', 'size' => 'big'],
+      'created' => ['type' => 'int', 'size' => 'big', 'not null' => TRUE],
+      'changed' => ['type' => 'int', 'size' => 'big', 'not null' => TRUE],
+    ],
+    'primary key' => ['id'],
+    'indexes' => [
+      'goal_date' => ['goal_id', 'scheduled_date'],
+      'milestone' => ['milestone_id'],
+      'status_date' => ['status', 'scheduled_date'],
+      'reminder' => ['reminder_sent', 'reminder_at'],
+    ],
+    'foreign keys' => [
+      'goal' => ['table' => 'avichal_goals', 'columns' => ['goal_id' => 'id']],
+      'milestone' => ['table' => 'avichal_milestones', 'columns' => ['milestone_id' => 'id']],
+    ],
+  ];
+
+  $schema['avichal_task_sessions'] = [
+    'description' => 'Focus sessions. Pausing ends a session; resuming starts another.',
+    'fields' => [
+      'id' => ['type' => 'serial', 'unsigned' => TRUE, 'not null' => TRUE],
+      'task_id' => [
+        'description' => 'The task: {avichal_tasks}.id.',
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+      ],
+      'planned_minutes' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
+      'started' => ['type' => 'int', 'size' => 'big', 'not null' => TRUE],
+      'ended' => [
+        'description' => 'NULL while the session is running.',
+        'type' => 'int',
+        'size' => 'big',
+      ],
+      'end_reason' => [
+        'description' => 'finished, paused or abandoned.',
+        'type' => 'varchar_ascii',
+        'length' => 16,
+      ],
+    ],
+    'primary key' => ['id'],
+    'indexes' => [
+      'task_started' => ['task_id', 'started'],
+      'ended' => ['ended'],
+    ],
+    'foreign keys' => [
+      'task' => ['table' => 'avichal_tasks', 'columns' => ['task_id' => 'id']],
+    ],
+  ];
+
+  $schema['avichal_task_reports'] = [
+    'description' => 'What the user did for a task, with evidence. The owner is the owner of the goal.',
+    'fields' => [
+      'id' => ['type' => 'serial', 'unsigned' => TRUE, 'not null' => TRUE],
+      'task_id' => [
+        'description' => 'The task: {avichal_tasks}.id.',
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+      ],
+      'summary' => ['type' => 'text', 'not null' => TRUE],
+      'difficulty' => [
+        'description' => 'See \Drupal\avichal\Enum\Difficulty.',
+        'type' => 'int',
+        'size' => 'tiny',
+      ],
+      'evidence_url' => ['type' => 'varchar', 'length' => 2048],
+      'evidence_fid' => [
+        'description' => 'A private file: {file_managed}.fid.',
+        'type' => 'int',
+        'unsigned' => TRUE,
+      ],
+      'review_status' => [
+        'description' => 'none, pending, accepted or needs_work.',
+        'type' => 'varchar_ascii',
+        'length' => 16,
+        'not null' => TRUE,
+      ],
+      'feedback' => ['type' => 'text'],
+      'created' => ['type' => 'int', 'size' => 'big', 'not null' => TRUE],
+      'reviewed' => ['type' => 'int', 'size' => 'big'],
+    ],
+    'primary key' => ['id'],
+    'indexes' => [
+      'task_created' => ['task_id', 'created'],
+      'evidence_file' => ['evidence_fid'],
+    ],
+    'foreign keys' => [
+      'task' => ['table' => 'avichal_tasks', 'columns' => ['task_id' => 'id']],
+      'file' => ['table' => 'file_managed', 'columns' => ['evidence_fid' => 'fid']],
+    ],
+  ];
+
+  $schema['avichal_push_subscriptions'] = [
+    'description' => 'Browsers that may receive reminders.',
+    'fields' => [
+      'id' => ['type' => 'serial', 'unsigned' => TRUE, 'not null' => TRUE],
+      'uid' => [
+        'description' => 'The owner: {users}.uid.',
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+      ],
+      'endpoint' => [
+        'description' => 'Address at the push service. Treat as secret.',
+        'type' => 'text',
+        'not null' => TRUE,
+      ],
+      'endpoint_hash' => [
+        'description' => 'SHA-256 of the endpoint, because text cannot be unique.',
+        'type' => 'varchar_ascii',
+        'length' => 64,
+        'not null' => TRUE,
+      ],
+      'p256dh' => ['type' => 'varchar_ascii', 'length' => 255, 'not null' => TRUE],
+      'auth' => ['type' => 'varchar_ascii', 'length' => 255, 'not null' => TRUE],
+      'created' => ['type' => 'int', 'size' => 'big', 'not null' => TRUE],
+      'last_success' => ['type' => 'int', 'size' => 'big'],
+    ],
+    'primary key' => ['id'],
+    'unique keys' => ['endpoint_hash' => ['endpoint_hash']],
+    'indexes' => ['uid' => ['uid']],
+    'foreign keys' => [
+      'owner' => ['table' => 'users', 'columns' => ['uid' => 'uid']],
+    ],
+  ];
+
+  $schema['avichal_learning_resources'] = [
+    'description' => 'Learning material. The owner is the owner of the goal.',
+    'fields' => [
+      'id' => ['type' => 'serial', 'unsigned' => TRUE, 'not null' => TRUE],
+      'goal_id' => [
+        'description' => 'The goal: {avichal_goals}.id.',
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+      ],
+      'milestone_id' => [
+        'description' => 'Optional milestone of the same goal: {avichal_milestones}.id.',
+        'type' => 'int',
+        'unsigned' => TRUE,
+      ],
+      'title' => ['type' => 'varchar', 'length' => 255, 'not null' => TRUE],
+      'source_type' => [
+        'description' => 'See \Drupal\avichal\Enum\ResourceType.',
+        'type' => 'varchar_ascii',
+        'length' => 16,
+        'not null' => TRUE,
+      ],
+      'url' => [
+        'description' => 'NULL for pasted text.',
+        'type' => 'varchar',
+        'length' => 2048,
+      ],
+      'content' => [
+        'description' => 'Plain text used for explanations and tests.',
+        'type' => 'text',
+        'size' => 'big',
+      ],
+      'explanation' => [
+        'description' => 'Saved AI explanation, so it is paid for once.',
+        'type' => 'text',
+        'size' => 'big',
+      ],
+      'status' => [
+        'description' => 'See \Drupal\avichal\Enum\ResourceStatus.',
+        'type' => 'varchar_ascii',
+        'length' => 16,
+        'not null' => TRUE,
+      ],
+      'retrieved' => ['type' => 'int', 'size' => 'big'],
+      'created' => ['type' => 'int', 'size' => 'big', 'not null' => TRUE],
+    ],
+    'primary key' => ['id'],
+    'indexes' => [
+      'goal_milestone' => ['goal_id', 'milestone_id'],
+      'milestone' => ['milestone_id'],
+    ],
+    'foreign keys' => [
+      'goal' => ['table' => 'avichal_goals', 'columns' => ['goal_id' => 'id']],
+      'milestone' => ['table' => 'avichal_milestones', 'columns' => ['milestone_id' => 'id']],
+    ],
+  ];
+
+  $schema['avichal_assessments'] = [
+    'description' => 'Quizzes and practical tests. The owner is the owner of the goal.',
+    'fields' => [
+      'id' => ['type' => 'serial', 'unsigned' => TRUE, 'not null' => TRUE],
+      'goal_id' => [
+        'description' => 'The goal: {avichal_goals}.id.',
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+      ],
+      'milestone_id' => [
+        'description' => 'Optional milestone of the same goal: {avichal_milestones}.id.',
+        'type' => 'int',
+        'unsigned' => TRUE,
+      ],
+      'title' => ['type' => 'varchar', 'length' => 255, 'not null' => TRUE],
+      'assessment_type' => [
+        'description' => 'quiz or practical.',
+        'type' => 'varchar_ascii',
+        'length' => 16,
+        'not null' => TRUE,
+      ],
+      'questions' => [
+        'description' => 'JSON, including the correct answers. Never send it to the browser.',
+        'type' => 'text',
+        'size' => 'big',
+      ],
+      'pass_score' => [
+        'description' => 'Percent.',
+        'type' => 'int',
+        'size' => 'tiny',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+      ],
+      'status' => [
+        'description' => 'generating, ready, failed or archived.',
+        'type' => 'varchar_ascii',
+        'length' => 16,
+        'not null' => TRUE,
+      ],
+      'created' => ['type' => 'int', 'size' => 'big', 'not null' => TRUE],
+    ],
+    'primary key' => ['id'],
+    'indexes' => [
+      'goal_milestone' => ['goal_id', 'milestone_id'],
+      'milestone' => ['milestone_id'],
+    ],
+    'foreign keys' => [
+      'goal' => ['table' => 'avichal_goals', 'columns' => ['goal_id' => 'id']],
+      'milestone' => ['table' => 'avichal_milestones', 'columns' => ['milestone_id' => 'id']],
+    ],
+  ];
+
+  $schema['avichal_assessment_attempts'] = [
+    'description' => 'Attempts at an assessment.',
+    'fields' => [
+      'id' => ['type' => 'serial', 'unsigned' => TRUE, 'not null' => TRUE],
+      'assessment_id' => [
+        'description' => 'The assessment: {avichal_assessments}.id.',
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+      ],
+      'answers' => [
+        'description' => 'JSON, by question ID.',
+        'type' => 'text',
+        'size' => 'big',
+      ],
+      'results' => [
+        'description' => 'JSON: score and feedback per question.',
+        'type' => 'text',
+        'size' => 'big',
+      ],
+      'score' => [
+        'description' => 'Percent. NULL until marked.',
+        'type' => 'int',
+        'size' => 'tiny',
+        'unsigned' => TRUE,
+      ],
+      'status' => [
+        'description' => 'in_progress, grading, graded or failed.',
+        'type' => 'varchar_ascii',
+        'length' => 16,
+        'not null' => TRUE,
+      ],
+      'started' => ['type' => 'int', 'size' => 'big', 'not null' => TRUE],
+      'submitted' => ['type' => 'int', 'size' => 'big'],
+      'graded' => ['type' => 'int', 'size' => 'big'],
+    ],
+    'primary key' => ['id'],
+    'indexes' => ['assessment_started' => ['assessment_id', 'started']],
+    'foreign keys' => [
+      'assessment' => ['table' => 'avichal_assessments', 'columns' => ['assessment_id' => 'id']],
+    ],
+  ];
+
+  $schema['avichal_ai_requests'] = [
+    'description' => 'AI requests: progress, drafts waiting for acceptance, and usage.',
+    'fields' => [
+      'id' => ['type' => 'serial', 'unsigned' => TRUE, 'not null' => TRUE],
+      'uid' => [
+        'description' => 'The owner: {users}.uid.',
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+      ],
+      'purpose' => [
+        'description' => 'goal_plan, explain, quiz, grade, progress or recovery.',
+        'type' => 'varchar_ascii',
+        'length' => 32,
+        'not null' => TRUE,
+      ],
+      'subject_id' => [
+        'description' => 'The row the request is about. Its table follows from the purpose.',
+        'type' => 'int',
+        'unsigned' => TRUE,
+      ],
+      'status' => [
+        'description' => 'queued, running, ready, accepted or failed.',
+        'type' => 'varchar_ascii',
+        'length' => 16,
+        'not null' => TRUE,
+      ],
+      'result' => [
+        'description' => 'JSON draft, cleared after acceptance or expiry.',
+        'type' => 'text',
+        'size' => 'big',
+      ],
+      'model' => ['type' => 'varchar_ascii', 'length' => 64],
+      'input_tokens' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
+      'output_tokens' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
+      'error_code' => ['type' => 'varchar_ascii', 'length' => 64],
+      'created' => ['type' => 'int', 'size' => 'big', 'not null' => TRUE],
+      'finished' => ['type' => 'int', 'size' => 'big'],
+    ],
+    'primary key' => ['id'],
+    'indexes' => [
+      'uid_created' => ['uid', 'created'],
+      'status_created' => ['status', 'created'],
+    ],
+    'foreign keys' => [
+      'owner' => ['table' => 'users', 'columns' => ['uid' => 'uid']],
+    ],
+  ];
+
+  return $schema;
+}
+
+/**
+ * Implements hook_install().
+ */
+function avichal_install(bool $is_syncing): void {
+  // Accounts are created by administrators, so every account is a member.
+  if (!$is_syncing) {
+    Role::load(RoleInterface::AUTHENTICATED_ID)
+      ?->grantPermission('use avichal')
+        ->save();
+  }
+}
+
+/**
+ * Adds tasks, focus sessions and push subscriptions.
+ */
+function avichal_update_11001(): void {
+  // Update functions keep their own copy of the definitions, because
+  // avichal_schema() will change in later versions.
+  $schema['avichal_tasks'] = [
+    'description' => 'Tasks. The owner is the owner of the goal.',
+    'fields' => [
+      'id' => ['type' => 'serial', 'unsigned' => TRUE, 'not null' => TRUE],
+      'goal_id' => [
+        'description' => 'The goal: {avichal_goals}.id.',
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+      ],
+      'milestone_id' => [
+        'description' => 'Optional milestone of the same goal: {avichal_milestones}.id.',
+        'type' => 'int',
+        'unsigned' => TRUE,
+      ],
+      'title' => ['type' => 'varchar', 'length' => 255, 'not null' => TRUE],
+      'instructions' => ['type' => 'text'],
+      'task_type' => [
+        'description' => 'See \Drupal\avichal\Enum\TaskType.',
+        'type' => 'varchar_ascii',
+        'length' => 16,
+        'not null' => TRUE,
+      ],
+      'scheduled_date' => [
+        'description' => 'YYYY-MM-DD in the timezone of the user. NULL means not planned yet.',
+        'type' => 'varchar_ascii',
+        'length' => 10,
+      ],
+      'scheduled_time' => [
+        'description' => 'HH:MM in the timezone of the user.',
+        'type' => 'varchar_ascii',
+        'length' => 5,
+      ],
+      'estimated_minutes' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
+      'priority' => [
+        'description' => '1 high, 2 normal, 3 low.',
+        'type' => 'int',
+        'size' => 'tiny',
+        'not null' => TRUE,
+        'default' => 2,
+      ],
+      'status' => [
+        'description' => 'See \Drupal\avichal\Enum\TaskStatus.',
+        'type' => 'varchar_ascii',
+        'length' => 16,
+        'not null' => TRUE,
+      ],
+      'reminder_at' => [
+        'description' => 'UTC timestamp when the reminder is due.',
+        'type' => 'int',
+        'size' => 'big',
+      ],
+      'reminder_sent' => [
+        'description' => 'UTC timestamp when the reminder was handled, so it is never repeated.',
+        'type' => 'int',
+        'size' => 'big',
+      ],
+      'postponed_count' => [
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'default' => 0,
+      ],
+      'completed' => ['type' => 'int', 'size' => 'big'],
+      'created' => ['type' => 'int', 'size' => 'big', 'not null' => TRUE],
+      'changed' => ['type' => 'int', 'size' => 'big', 'not null' => TRUE],
+    ],
+    'primary key' => ['id'],
+    'indexes' => [
+      'goal_date' => ['goal_id', 'scheduled_date'],
+      'milestone' => ['milestone_id'],
+      'status_date' => ['status', 'scheduled_date'],
+      'reminder' => ['reminder_sent', 'reminder_at'],
+    ],
+    'foreign keys' => [
+      'goal' => ['table' => 'avichal_goals', 'columns' => ['goal_id' => 'id']],
+      'milestone' => ['table' => 'avichal_milestones', 'columns' => ['milestone_id' => 'id']],
+    ],
+  ];
+
+  $schema['avichal_task_sessions'] = [
+    'description' => 'Focus sessions. Pausing ends a session; resuming starts another.',
+    'fields' => [
+      'id' => ['type' => 'serial', 'unsigned' => TRUE, 'not null' => TRUE],
+      'task_id' => [
+        'description' => 'The task: {avichal_tasks}.id.',
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+      ],
+      'planned_minutes' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
+      'started' => ['type' => 'int', 'size' => 'big', 'not null' => TRUE],
+      'ended' => [
+        'description' => 'NULL while the session is running.',
+        'type' => 'int',
+        'size' => 'big',
+      ],
+      'end_reason' => [
+        'description' => 'finished, paused or abandoned.',
+        'type' => 'varchar_ascii',
+        'length' => 16,
+      ],
+    ],
+    'primary key' => ['id'],
+    'indexes' => [
+      'task_started' => ['task_id', 'started'],
+      'ended' => ['ended'],
+    ],
+    'foreign keys' => [
+      'task' => ['table' => 'avichal_tasks', 'columns' => ['task_id' => 'id']],
+    ],
+  ];
+
+  $schema['avichal_push_subscriptions'] = [
+    'description' => 'Browsers that may receive reminders.',
+    'fields' => [
+      'id' => ['type' => 'serial', 'unsigned' => TRUE, 'not null' => TRUE],
+      'uid' => [
+        'description' => 'The owner: {users}.uid.',
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+      ],
+      'endpoint' => [
+        'description' => 'Address at the push service. Treat as secret.',
+        'type' => 'text',
+        'not null' => TRUE,
+      ],
+      'endpoint_hash' => [
+        'description' => 'SHA-256 of the endpoint, because text cannot be unique.',
+        'type' => 'varchar_ascii',
+        'length' => 64,
+        'not null' => TRUE,
+      ],
+      'p256dh' => ['type' => 'varchar_ascii', 'length' => 255, 'not null' => TRUE],
+      'auth' => ['type' => 'varchar_ascii', 'length' => 255, 'not null' => TRUE],
+      'created' => ['type' => 'int', 'size' => 'big', 'not null' => TRUE],
+      'last_success' => ['type' => 'int', 'size' => 'big'],
+    ],
+    'primary key' => ['id'],
+    'unique keys' => ['endpoint_hash' => ['endpoint_hash']],
+    'indexes' => ['uid' => ['uid']],
+    'foreign keys' => [
+      'owner' => ['table' => 'users', 'columns' => ['uid' => 'uid']],
+    ],
+  ];
+
+  foreach ($schema as $name => $definition) {
+    \Drupal::database()->schema()->createTable($name, $definition);
+  }
+  \Drupal::configFactory()->getEditable('avichal.settings')
+    ->set('workload_percent', 80)
+    ->save(TRUE);
+}
+
+/**
+ * Adds learning resources, assessments, attempts and AI requests.
+ */
+function avichal_update_11002(): void {
+  $schema['avichal_learning_resources'] = [
+    'description' => 'Learning material. The owner is the owner of the goal.',
+    'fields' => [
+      'id' => ['type' => 'serial', 'unsigned' => TRUE, 'not null' => TRUE],
+      'goal_id' => [
+        'description' => 'The goal: {avichal_goals}.id.',
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+      ],
+      'milestone_id' => [
+        'description' => 'Optional milestone of the same goal: {avichal_milestones}.id.',
+        'type' => 'int',
+        'unsigned' => TRUE,
+      ],
+      'title' => ['type' => 'varchar', 'length' => 255, 'not null' => TRUE],
+      'source_type' => [
+        'description' => 'See \Drupal\avichal\Enum\ResourceType.',
+        'type' => 'varchar_ascii',
+        'length' => 16,
+        'not null' => TRUE,
+      ],
+      'url' => [
+        'description' => 'NULL for pasted text.',
+        'type' => 'varchar',
+        'length' => 2048,
+      ],
+      'content' => [
+        'description' => 'Plain text used for explanations and tests.',
+        'type' => 'text',
+        'size' => 'big',
+      ],
+      'explanation' => [
+        'description' => 'Saved AI explanation, so it is paid for once.',
+        'type' => 'text',
+        'size' => 'big',
+      ],
+      'status' => [
+        'description' => 'See \Drupal\avichal\Enum\ResourceStatus.',
+        'type' => 'varchar_ascii',
+        'length' => 16,
+        'not null' => TRUE,
+      ],
+      'retrieved' => ['type' => 'int', 'size' => 'big'],
+      'created' => ['type' => 'int', 'size' => 'big', 'not null' => TRUE],
+    ],
+    'primary key' => ['id'],
+    'indexes' => [
+      'goal_milestone' => ['goal_id', 'milestone_id'],
+      'milestone' => ['milestone_id'],
+    ],
+    'foreign keys' => [
+      'goal' => ['table' => 'avichal_goals', 'columns' => ['goal_id' => 'id']],
+      'milestone' => ['table' => 'avichal_milestones', 'columns' => ['milestone_id' => 'id']],
+    ],
+  ];
+
+  $schema['avichal_assessments'] = [
+    'description' => 'Quizzes and practical tests. The owner is the owner of the goal.',
+    'fields' => [
+      'id' => ['type' => 'serial', 'unsigned' => TRUE, 'not null' => TRUE],
+      'goal_id' => [
+        'description' => 'The goal: {avichal_goals}.id.',
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+      ],
+      'milestone_id' => [
+        'description' => 'Optional milestone of the same goal: {avichal_milestones}.id.',
+        'type' => 'int',
+        'unsigned' => TRUE,
+      ],
+      'title' => ['type' => 'varchar', 'length' => 255, 'not null' => TRUE],
+      'assessment_type' => [
+        'description' => 'quiz or practical.',
+        'type' => 'varchar_ascii',
+        'length' => 16,
+        'not null' => TRUE,
+      ],
+      'questions' => [
+        'description' => 'JSON, including the correct answers. Never send it to the browser.',
+        'type' => 'text',
+        'size' => 'big',
+      ],
+      'pass_score' => [
+        'description' => 'Percent.',
+        'type' => 'int',
+        'size' => 'tiny',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+      ],
+      'status' => [
+        'description' => 'generating, ready, failed or archived.',
+        'type' => 'varchar_ascii',
+        'length' => 16,
+        'not null' => TRUE,
+      ],
+      'created' => ['type' => 'int', 'size' => 'big', 'not null' => TRUE],
+    ],
+    'primary key' => ['id'],
+    'indexes' => [
+      'goal_milestone' => ['goal_id', 'milestone_id'],
+      'milestone' => ['milestone_id'],
+    ],
+    'foreign keys' => [
+      'goal' => ['table' => 'avichal_goals', 'columns' => ['goal_id' => 'id']],
+      'milestone' => ['table' => 'avichal_milestones', 'columns' => ['milestone_id' => 'id']],
+    ],
+  ];
+
+  $schema['avichal_assessment_attempts'] = [
+    'description' => 'Attempts at an assessment.',
+    'fields' => [
+      'id' => ['type' => 'serial', 'unsigned' => TRUE, 'not null' => TRUE],
+      'assessment_id' => [
+        'description' => 'The assessment: {avichal_assessments}.id.',
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+      ],
+      'answers' => [
+        'description' => 'JSON, by question ID.',
+        'type' => 'text',
+        'size' => 'big',
+      ],
+      'results' => [
+        'description' => 'JSON: score and feedback per question.',
+        'type' => 'text',
+        'size' => 'big',
+      ],
+      'score' => [
+        'description' => 'Percent. NULL until marked.',
+        'type' => 'int',
+        'size' => 'tiny',
+        'unsigned' => TRUE,
+      ],
+      'status' => [
+        'description' => 'in_progress, grading, graded or failed.',
+        'type' => 'varchar_ascii',
+        'length' => 16,
+        'not null' => TRUE,
+      ],
+      'started' => ['type' => 'int', 'size' => 'big', 'not null' => TRUE],
+      'submitted' => ['type' => 'int', 'size' => 'big'],
+      'graded' => ['type' => 'int', 'size' => 'big'],
+    ],
+    'primary key' => ['id'],
+    'indexes' => ['assessment_started' => ['assessment_id', 'started']],
+    'foreign keys' => [
+      'assessment' => ['table' => 'avichal_assessments', 'columns' => ['assessment_id' => 'id']],
+    ],
+  ];
+
+  $schema['avichal_ai_requests'] = [
+    'description' => 'AI requests: progress, drafts waiting for acceptance, and usage.',
+    'fields' => [
+      'id' => ['type' => 'serial', 'unsigned' => TRUE, 'not null' => TRUE],
+      'uid' => [
+        'description' => 'The owner: {users}.uid.',
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+      ],
+      'purpose' => [
+        'description' => 'goal_plan, explain, quiz, grade, progress or recovery.',
+        'type' => 'varchar_ascii',
+        'length' => 32,
+        'not null' => TRUE,
+      ],
+      'subject_id' => [
+        'description' => 'The row the request is about. Its table follows from the purpose.',
+        'type' => 'int',
+        'unsigned' => TRUE,
+      ],
+      'status' => [
+        'description' => 'queued, running, ready, accepted or failed.',
+        'type' => 'varchar_ascii',
+        'length' => 16,
+        'not null' => TRUE,
+      ],
+      'result' => [
+        'description' => 'JSON draft, cleared after acceptance or expiry.',
+        'type' => 'text',
+        'size' => 'big',
+      ],
+      'model' => ['type' => 'varchar_ascii', 'length' => 64],
+      'input_tokens' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
+      'output_tokens' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
+      'error_code' => ['type' => 'varchar_ascii', 'length' => 64],
+      'created' => ['type' => 'int', 'size' => 'big', 'not null' => TRUE],
+      'finished' => ['type' => 'int', 'size' => 'big'],
+    ],
+    'primary key' => ['id'],
+    'indexes' => [
+      'uid_created' => ['uid', 'created'],
+      'status_created' => ['status', 'created'],
+    ],
+    'foreign keys' => [
+      'owner' => ['table' => 'users', 'columns' => ['uid' => 'uid']],
+    ],
+  ];
+
+  foreach ($schema as $name => $definition) {
+    \Drupal::database()->schema()->createTable($name, $definition);
+  }
+}
+
+/**
+ * Adds the settings of the AI mentor. It stays off until it is turned on.
+ */
+function avichal_update_11003(): void {
+  \Drupal::configFactory()->getEditable('avichal.settings')
+    ->set('ai_enabled', FALSE)
+    ->set('ai_model', 'claude-opus-5-5')
+    ->set('ai_daily_limit', 20)
+    ->save(TRUE);
+}
+
+/**
+ * Adds task reports with evidence.
+ */
+function avichal_update_11004(): void {
+  $database_schema = \Drupal::database()->schema();
+  $database_schema->addField('avichal_tasks', 'evidence_required', [
+    'description' => '1 if the task needs a report before it is done.',
+    'type' => 'int',
+    'size' => 'tiny',
+    'not null' => TRUE,
+    'default' => 0,
+  ]);
+
+  $definition = [
+    'description' => 'What the user did for a task, with evidence. The owner is the owner of the goal.',
+    'fields' => [
+      'id' => ['type' => 'serial', 'unsigned' => TRUE, 'not null' => TRUE],
+      'task_id' => [
+        'description' => 'The task: {avichal_tasks}.id.',
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+      ],
+      'summary' => ['type' => 'text', 'not null' => TRUE],
+      'difficulty' => [
+        'description' => 'See \Drupal\avichal\Enum\Difficulty.',
+        'type' => 'int',
+        'size' => 'tiny',
+      ],
+      'evidence_url' => ['type' => 'varchar', 'length' => 2048],
+      'evidence_fid' => [
+        'description' => 'A private file: {file_managed}.fid.',
+        'type' => 'int',
+        'unsigned' => TRUE,
+      ],
+      'review_status' => [
+        'description' => 'none, pending, accepted or needs_work.',
+        'type' => 'varchar_ascii',
+        'length' => 16,
+        'not null' => TRUE,
+      ],
+      'feedback' => ['type' => 'text'],
+      'created' => ['type' => 'int', 'size' => 'big', 'not null' => TRUE],
+      'reviewed' => ['type' => 'int', 'size' => 'big'],
+    ],
+    'primary key' => ['id'],
+    'indexes' => [
+      'task_created' => ['task_id', 'created'],
+      'evidence_file' => ['evidence_fid'],
+    ],
+    'foreign keys' => [
+      'task' => ['table' => 'avichal_tasks', 'columns' => ['task_id' => 'id']],
+      'file' => ['table' => 'file_managed', 'columns' => ['evidence_fid' => 'fid']],
+    ],
+  ];
+  $database_schema->createTable('avichal_task_reports', $definition);
+}

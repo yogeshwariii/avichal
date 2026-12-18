@@ -1,0 +1,16 @@
+# Installed by Composer.
+/vendor/
+/web/core/
+/web/modules/contrib/
+/web/themes/contrib/
+/web/profiles/contrib/
+
+# Passwords and site-specific settings.
+/web/sites/*/settings*.php
+/web/sites/*/services*.yml
+.env
+
+# User files and test output.
+/web/sites/*/files/
+/web/sites/simpletest/
+/private/

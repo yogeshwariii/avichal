@@ -1,0 +1,20 @@
+{#
+/**
+ * @file
+ * A short summary of one goal. Included by the home page and the goal list.
+ *
+ * Available variables:
+ * - goal: The goal values.
+ */
+#}
+<article class="avichal-card">
+  <h3 class="avichal-card__title"><a href="{{ path('avichal.goal', {goal: goal.id}) }}">{{ goal.title }}</a></h3>
+  <p class="avichal-meta">
+    {% if goal.target_date %}
+      {{ 'Target: @date'|t({'@date': goal.target_date}) }}
+    {% else %}
+      {{ 'No target date'|t }}
+    {% endif %}
+  </p>
+  {{ include('@avichal/avichal-goal-progress.html.twig', {goal: goal}, with_context = false) }}
+</article>
